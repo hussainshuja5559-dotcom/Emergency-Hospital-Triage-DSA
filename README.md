@@ -1,76 +1,48 @@
 # Emergency Hospital Triage & Patient Management System
 
-**Course:** Data Structures and Algorithms (DS-02)  
-**Language:** C++ (C++17)  
-**Project Type:** Console-based semester project
+DSA semester project based on the supplied proposal.
 
-## Project Overview
+## Project structure
+- `frontend/`: HTML, CSS and JavaScript dashboard.
+- `backend/server.cpp`: C++17 HTTP API and hospital workflow.
+- `database/schema.sql`: SQLite schema reference.
+- `main.cpp`: Original standalone C++ console DSA implementation (keep this file in repository root).
 
-This program manages emergency patients, routine OPD visitors, admitted ward records, and undoable medical-note updates. It demonstrates four data structures implemented manually in C++.
+## Backend setup (Windows)
+Requirements: Git, CMake 3.20+, and a C++17 compiler such as MinGW-w64 or Visual Studio Build Tools. Internet is required on the first CMake configure because CMake downloads cpp-httplib and SQLite source.
 
-## Data Structures
-
-| Module | Data Structure | Main Operations |
-|---|---|---|
-| Emergency triage | Binary Max-Heap (Priority Queue) | Insert, extract maximum |
-| OPD waiting line | Linked Queue (FIFO) | Enqueue, dequeue |
-| Admitted ward records | Doubly Linked List | Insert, forward/backward traversal, search, delete |
-| Note history | Linked Stack (LIFO) | Push, pop (Undo) |
-
-## Features
-
-1. Register emergency patients with severity from 1 to 10.
-2. Register OPD patients in arrival order.
-3. Call the next patient, prioritizing emergency cases over OPD.
-4. Display both waiting lists.
-5. Admit the most recently called patient to an available bed.
-6. Browse admitted patients in forward and backward directions.
-7. Update an admitted patient's medical note.
-8. Undo the most recent note update.
-9. Discharge a patient and free the bed.
-10. Validate numeric input and prevent assigning an occupied bed.
-
-## Requirements
-
-- A C++ compiler that supports C++17 (for example, GCC or MinGW).
-- Windows, Linux, or macOS terminal.
-
-## How to Compile and Run
-
-### Windows (MinGW)
-
+From the repository root:
 ```bash
-g++ -std=c++17 -Wall -Wextra -pedantic main.cpp -o hospital.exe
-hospital.exe
+cmake -S . -B build
+cmake --build build --config Release
 ```
+Run the executable:
+- MinGW/Linux: `./build/hospital_api`
+- Visual Studio: `build/Release/hospital_api.exe`
 
-### Linux / macOS
+The API listens at `http://localhost:8080` and creates `hospital.db` in its working directory.
 
+## Run the frontend
+After starting the C++ backend, open `frontend/index.html` in a browser. If the browser blocks local-file API requests, serve the frontend folder with a local static server, e.g.:
 ```bash
-g++ -std=c++17 -Wall -Wextra -pedantic main.cpp -o hospital
-./hospital
+python -m http.server 5500 --directory frontend
 ```
+Then open `http://localhost:5500`. The backend must remain running.
 
-## Suggested Demonstration
+## API endpoints
+- `GET /api/health`
+- `GET /api/patients/emergency`
+- `GET /api/patients/opd`
+- `GET /api/patients/ward`
+- `POST /api/patients` (form fields: name, age, diagnosis, type, severity)
+- `POST /api/call-next`
+- `POST /api/admit` (id, bed)
+- `POST /api/note` (id, note)
+- `POST /api/undo`
+- `POST /api/discharge` (id)
 
-1. Register two emergency patients with different severity scores, such as 4 and 9.
-2. Register two OPD patients.
-3. Call the next patient and observe that the severity-9 emergency patient is selected first.
-4. Call again to observe the next emergency patient being selected before OPD.
-5. Admit a served patient to a free bed.
-6. Add a medical note, update it again, and use Undo.
-7. Display ward records in both directions.
-8. Discharge a patient and verify that the bed becomes available.
+## GitHub Pages limitation
+GitHub Pages hosts static frontend files only. It cannot run this C++ server or SQLite database. The website on Pages will not be connected to the backend; to demonstrate the full-stack app, run the C++ API on your computer or deploy it to a separate C++-capable server and configure the frontend API URL accordingly.
 
-## Complexity Notes
-
-- Max-Heap insertion and extract-maximum: **O(log n)**.
-- Queue enqueue and dequeue: **O(1)**.
-- Doubly linked list insertion at tail: **O(1)**; searching for a patient or bed: **O(n)**; deletion after locating a node: **O(1)** pointer updates.
-- Stack push and pop: **O(1)**.
-
-## Important Notes
-
-- Patient IDs are generated automatically when patients are registered.
-- The program is an educational console demonstration, not a real hospital clinical system.
-- The Undo feature restores the previous medical note for the most recently updated patient record.
+## Important
+This is an educational demonstration only. Do not enter real patient information or use it for clinical decisions. Add authentication, authorization, HTTPS, backups and production security before any real deployment.

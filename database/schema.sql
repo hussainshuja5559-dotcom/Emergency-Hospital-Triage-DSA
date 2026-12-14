@@ -1,0 +1,18 @@
+-- SQLite schema used by the C++ backend.
+CREATE TABLE IF NOT EXISTS patients (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  age INTEGER NOT NULL CHECK(age BETWEEN 1 AND 120),
+  diagnosis TEXT NOT NULL,
+  type TEXT NOT NULL CHECK(type IN ('emergency','opd')),
+  severity INTEGER NOT NULL DEFAULT 0 CHECK(severity BETWEEN 0 AND 10),
+  status TEXT NOT NULL DEFAULT 'waiting',
+  bed INTEGER UNIQUE,
+  note TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS note_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  patient_id INTEGER NOT NULL,
+  old_note TEXT NOT NULL,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
